@@ -17,6 +17,9 @@ docker compose up --build
 ```
 Puis ouvrir http://localhost:8080
 
+LiteLLM est disponible sur http://localhost:4000 et utilise une clé de développement
+configurée dans `docker-compose.yml`. Son port est limité à la machine locale.
+
 ## Passer à PostgreSQL (pour montrer le SQL)
 Déclarer une datasource PostgreSQL dans WildFly (module JDBC + `standalone.xml` ou CLI)
 et remplacer `java:jboss/datasources/ExampleDS` dans `persistence.xml`.

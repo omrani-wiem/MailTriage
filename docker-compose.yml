@@ -2,18 +2,21 @@ services:
   litellm:
     image: ghcr.io/berriai/litellm:main-stable
     command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: sk-mailtriage-local-dev-key
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
 
   wildfly:
     build: .
     environment:
       LITELLM_URL: http://litellm:4000
       LITELLM_MODEL: analyse-llm
+      LITELLM_KEY: sk-mailtriage-local-dev-key
     depends_on:
       - litellm
     ports:
