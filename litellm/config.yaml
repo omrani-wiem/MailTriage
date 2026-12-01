@@ -1,0 +1,5 @@
+model_list:
+  - model_name: analyse-llm
+    litellm_params:
+      model: ollama/qwen2.5:7b
+      api_base: http://host.docker.internal:11434
