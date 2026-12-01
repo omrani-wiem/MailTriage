@@ -1,0 +1,20 @@
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "4000:4000"
+
+  wildfly:
+    build: .
+    environment:
+      LITELLM_URL: http://litellm:4000
+      LITELLM_MODEL: analyse-llm
+    depends_on:
+      - litellm
+    ports:
+      - "8080:8080"

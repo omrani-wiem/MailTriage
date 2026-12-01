@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>MailTriage</title>
+<style>
+  body{font-family:sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem}
+  textarea,input,select{width:100%;box-sizing:border-box;margin:.25rem 0 .75rem;padding:.4rem}
+  button{padding:.5rem 1rem;margin-right:.5rem}
+  table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:.3rem}
+  #info{color:#555;font-size:.9rem}
+</style>
+</head>
+<body>
+<h1>MailTriage</h1>
+<h3>1. Courrier ou courriel reçu</h3>
+<textarea id="texte" rows="7" placeholder="Collez ici le contenu du courrier..."></textarea>
+<button onclick="analyser()">Analyser avec l'IA</button>
+<span id="info"></span>
+
+<h3>2. Demande pré-remplie (à valider)</h3>
+<label>Type de demande</label>
+<select id="type">
+  <option>RECLAMATION</option><option>DEMANDE_INFORMATION</option>
+  <option>SIGNALEMENT</option><option>PRISE_RENDEZ_VOUS</option><option>AUTRE</option>
+</select>
+<label>Demandeur</label><input id="demandeur">
+<label>Objet</label><input id="objet">
+<label>Résumé</label><textarea id="resume" rows="3"></textarea>
+<button onclick="creer()">Valider et créer la demande</button>
+
+<h3>3. Demandes créées</h3>
+<table><thead><tr><th>#</th><th>Type</th><th>Demandeur</th><th>Objet</th></tr></thead><tbody id="liste"></tbody></table>
+
+<script>
+const $ = id => document.getElementById(id);
+const json = (url, opts) => fetch(url, opts).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+const post = (url, body) => json(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+
+async function analyser(){
+  $('info').textContent = 'Analyse en cours...';
+  try{
+    const a = await post('/api/analyse', {texte:$('texte').value});
+    $('type').value = a.typeDemande; $('demandeur').value = a.demandeur;
+    $('objet').value = a.objet; $('resume').value = a.resume;
+    $('info').textContent = a.source === 'LLM' ? 'Analyse faite par le LLM (LiteLLM).' : 'LiteLLM indisponible : classement par mots-clés.';
+  }catch(e){ $('info').textContent = 'Erreur : ' + e.message; }
+}
+async function creer(){
+  try{
+    await post('/api/demandes', {typeDemande:$('type').value, demandeur:$('demandeur').value,
+      objet:$('objet').value, contenu:$('texte').value});
+    charger();
+  }catch(e){ $('info').textContent = 'Erreur : ' + e.message; }
+}
+async function charger(){
+  const l = await json('/api/demandes');
+  $('liste').innerHTML = l.map(d => `<tr><td>${d.id}</td><td>${d.typeDemande}</td><td>${esc(d.demandeur)}</td><td>${esc(d.objet)}</td></tr>`).join('');
+}
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+charger();
+</script>
+</body>
+</html>
