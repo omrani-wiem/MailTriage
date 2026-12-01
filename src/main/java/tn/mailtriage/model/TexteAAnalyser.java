@@ -1,5 +1,5 @@
-package main.java.tn.mailtriage.model;
+package tn.mailtriage.model;
 
 public class TexteAAnalyser {
-    
+    public String texte;
 }
